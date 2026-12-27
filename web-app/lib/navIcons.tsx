@@ -54,7 +54,9 @@ import {
 export function stripEmojis(title: string): string {
   return title
     .replace(/^[\s\p{Extended_Pictographic}\u2600-\u27BF\uFE0F]+/gu, '')
-    .replace(/^[\s\-—]+/, '')
+    .replace(/(\s*[:\-—|]\s*)?(from\s+)?zero\s+to\s+hero(\s+guide)?(\s*[:\-—|]\s*)?/gi, ' ')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/^[\s\-—:|]+|[\s\-—:|]+$/g, '')
     .trim()
 }
 

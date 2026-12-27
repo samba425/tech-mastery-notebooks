@@ -1,10 +1,57 @@
 # Routes: Chai menu and pincode lookup
 
-Two apps, two kinds of input. Chai menu reads the URL. Pincode lookup reads the URL and a JSON body.
+These two apps are the whole of “how does data get into a function, and how does an error get out.” Chai menu never writes anything. Pincode lookup adds a JSON body and your own exception types. Read this with the folders open: `fastapi/fastapi/01-chaimenu` and `fastapi/fastapi/02-pincode-lookup`.
 
-## Chai menu — path and query
+## Chai menu — the files
 
-`GET /menu` returns every item. `GET /menu?category=chai` returns one category. `GET /menu/3` returns one item. Same resource, three URLs.
+| File | What it owns |
+| --- | --- |
+| `main.py` | The app, three routes, the 404s |
+| `models.py` | `MenuItem` and `MenuResponse` |
+| `data.py` | The list of nine items. It is not a database. Restart and it is the same list. |
+
+Run it from that folder:
+
+```bash
+uvicorn main:app --reload --port 8000
+```
+
+Open `http://127.0.0.1:8000/docs`. You should see `GET /`, `GET /menu`, and `GET /menu/{item_id}`.
+
+## The three calls
+
+**Every item**
+
+```bash
+curl http://127.0.0.1:8000/menu
+```
+
+```json
+{
+  "status": "success",
+  "count": 9,
+  "items": [
+    {
+      "id": 1,
+      "name": "Masala Chai",
+      "category": "chai",
+      "price": 30.0,
+      "description": "Classic Indian spiced tea with ginger and cardamom",
+      "available": true
+    }
+  ]
+}
+```
+
+You did not set `status`. `MenuResponse` has `status: str = "success"`, so Pydantic fills it when you construct `MenuResponse(count=..., items=...)`.
+
+**One category**
+
+```bash
+curl "http://127.0.0.1:8000/menu?category=chai"
+```
+
+`category` is a query parameter because it is not inside `{}` in the path. The function lowercases it and keeps dicts whose `category` matches.
 
 ```python
 @app.get("/menu", response_model=MenuResponse)
@@ -17,68 +64,118 @@ def get_menu(category: str | None = Query(None, description="Filter by chai, sna
     return MenuResponse(count=len(menu_items), items=menu_items)
 ```
 
-`category` is a query parameter because it is not inside the path braces. `item_id` in `/menu/{item_id}` is a path parameter. FastAPI converts it to `int`. A call to `/menu/abc` fails with 422, because `abc` is not an int, and your function never runs.
+**One item**
 
-`response_model=MenuResponse` means the returned object must match `count` and `items`. `MenuResponse` also fills `status` with `"success"` when you omit it. That default lives on the model, not in the route.
+```bash
+curl http://127.0.0.1:8000/menu/1
+curl http://127.0.0.1:8000/menu/99
+curl http://127.0.0.1:8000/menu/abc
+```
+
+| Call | What happens | Status |
+| --- | --- | --- |
+| `/menu/1` | The loop finds id 1 and returns that dict | 200 |
+| `/menu/99` | The loop finishes, `HTTPException` fires | 404 |
+| `/menu/abc` | `item_id: int` cannot parse `abc`. Your function never runs | 422 |
 
 ```flow
-GET /menu?category=chai | Query string arrives with the path
-Match /menu | The path template has no braces, so this is not /menu/{item_id}
-Read category | Query(None) supplies None when the key is absent
-Filter the list | Keep dicts whose category equals chai
-MenuResponse | Adds status, checks count and items
-200 JSON | Or 404 if the filter is empty
+GET /menu/1 | Path contains the id
+Parse int | abc stops here with 422
+Scan the list | Compare item["id"]
+Found | Return the dict. MenuItem checks the fields.
+Missing | raise HTTPException 404
 ```
 
-Say this in an interview: “A path parameter identifies one resource. A query parameter filters a collection. A missing resource is 404. A value of the wrong type is 422.”
+```layers
+URL | Path identifies one item. Query filters the list.
+Type | int in the path is checked before your code
+List scan | Fine for nine items. A dict keyed by id is the next step.
+MenuResponse | Forces count, items, and a default status
+404 | The shape was valid and the thing is not there
+```
 
-## Pincode — a body, and your own errors
+## A real mismatch in this app
 
-`GET /pincode/{code}` looks up one code. `POST /pincode/bulk` accepts a list.
+`data.py` uses the categories `chai`, `snacks`, and `combos`. The query description says “chai, snack or combo”. So this fails:
+
+```bash
+curl "http://127.0.0.1:8000/menu?category=snack"
+```
+
+You get 404, “No item found in category: snack”, even though samosas exist under `snacks`. The filter is exact. A description string is not a validator. If you want both spellings to work, normalize them in the function. Do not “fix” it by changing only the sentence in `Query(...)`.
+
+## What `response_model` changes
+
+Return a plain dict and FastAPI will still send JSON. `response_model=MenuItem` on `GET /menu/{item_id}` does three extra things:
+
+1. Documents the shape in `/docs`.
+2. Drops keys that are not fields on `MenuItem`.
+3. Rejects the response if a required field is missing or the wrong type. That becomes a 500, because the bug is yours, not the client’s.
+
+So a response model is a contract you can break, and the break is visible. It is not decoration.
+
+## Pincode lookup — two routes, two outcomes
+
+| Call | Body | Success |
+| --- | --- | --- |
+| `GET /pincode/560001` | none | One `LocationResponse` |
+| `POST /pincode/bulk` | `{"pincodes": ["560001", "999999"]}` | `found`, `not_found`, `results`, `missing` |
+
+`BulkRequest` will not accept an empty list or more than 20 codes, and each code must be six digits. That check is a Pydantic `field_validator`, so a bad body is **422** before `bulk_lookup` runs.
 
 ```python
-class InvalidPinCodeError(Exception):
-    def __init__(self, pincode: str, reason: str = "Invalid format"):
-        self.pincode = pincode
-        self.reason = reason
+class BulkRequest(BaseModel):
+    pincodes: list[str]
+
+    @field_validator("pincodes")
+    @classmethod
+    def validate_pincodes(cls, values):
+        if len(values) == 0:
+            raise ValueError("At least one pincode is required")
+        if len(values) > 20:
+            raise ValueError("Maximum 20 pincodes allowed per request")
+        for code in values:
+            if len(code) != 6 or not code.isdigit():
+                raise ValueError("Each Pincode must be exactly 6 digit")
+        return values
 ```
 
-The route raises that class when the code is not six digits. A separate handler was written to return **400**:
+The single-code route does **not** use that model. It checks by hand and raises `InvalidPinCodeError`. Same rule, two mechanisms. The validator is the one you want for a body. The hand check exists so you can see a custom exception.
 
-```python
-async def invalid_pincode_handler(request: Request, exc: InvalidPinCodeError):
-    return JSONResponse(status_code=400, content={...})
+```bash
+curl http://127.0.0.1:8000/pincode/560001
+curl http://127.0.0.1:8000/pincode/12
+curl -X POST http://127.0.0.1:8000/pincode/bulk \
+  -H 'content-type: application/json' \
+  -d '{"pincodes": ["560001", "000000"]}'
 ```
 
-Look at the registration in `main.py`:
+A code that is not in the dict is not a failed bulk request. `bulk_lookup` appends it to `missing` and still returns 200. One bad row in a batch should not throw away the rows that worked. That is a product choice. Say it that way.
+
+## The bug you should be able to demo
+
+`invalid_pincode_handler` returns **400**. It is never registered.
 
 ```python
 app.add_exception_handler(PinCodeNotFoundError, pincode_not_found_handler)
 app.add_exception_handler(InvalidPinCodeError, pincode_not_found_handler)
 ```
 
-Both exceptions use the **404** handler. `invalid_pincode_handler` is never attached. An input of `"12"` raises `InvalidPinCodeError`, and the client still gets 404 and the message “No location for pincode.”
+`GET /pincode/12` raises `InvalidPinCodeError` and the client still gets 404 with “No location for pincode”. The fix is to register `InvalidPinCodeError` with `invalid_pincode_handler`.
 
-That is the bug to describe. The fix is one line: register `InvalidPinCodeError` with `invalid_pincode_handler`.
-
-The bulk route is the other shape. The body is a model, so FastAPI parses JSON before your function starts.
-
-```python
-@app.post("/pincode/bulk", response_model=BulkResponse)
-def bulk_lookup(request: BulkRequest):
-    ...
-```
-
-A missing code is not a failed request. The handler records it in `missing` and still returns 200, with `found` and `not_found` counts. That is a product choice: one bad code in a batch should not throw away the codes that worked.
+There is a second, quieter issue. `GET /pincode/{code}` is declared before `POST /pincode/bulk`. They do not collide, because one is GET and one is POST. If both were GET, the path parameter would capture the word `bulk` and you would look up a pincode named bulk. Fixed paths go above parameter paths when the method is the same.
 
 ```flow
 POST /pincode/bulk | JSON body
-Pydantic BulkRequest | 422 if the body is not a list of codes
-Loop | Split codes into results and missing
+BulkRequest | 422 if the list is empty, too long, or a code is not 6 digits
+Loop | Split into results and missing
 BulkResponse | found, not_found, results, missing
 200 | Partial success stays a success
 ```
 
-## Order of the routes
+## Practice
 
-`/pincode/bulk` is declared after `/pincode/{code}`. A request to `/pincode/bulk` is a POST, and `{code}` is only registered for GET, so the two do not collide. If both were GET, `bulk` would be captured as a code. Declare fixed paths before path-parameter paths when they share a method.
+1. `GET /menu?category=combos` and count the items yourself against `data.py`.
+2. `GET /menu?category=snack` and explain the 404 in one sentence.
+3. `GET /pincode/12` and name the handler that actually ran.
+4. POST a bulk body with 21 codes and read the 422. Then POST two codes, one missing, and show that the status is still 200.

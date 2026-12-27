@@ -122,7 +122,7 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 .markdown-content code {
-  @apply bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-[0.9em] font-mono text-zinc-800 dark:text-zinc-100;
+  @apply text-[0.92em] font-mono text-zinc-800 dark:text-zinc-100;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 

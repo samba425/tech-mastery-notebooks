@@ -109,7 +109,7 @@ A route should return when the client has what it needs. Work that the client do
 | Put a model behind a route without putting the key in the file | RAG, Netra, Vakeel |
 | Prove a route with `TestClient` | This page |
 
-NumPy, Pandas, and the machine-learning chapters stay in **Python Complete Guide** under Python Zero to Hero. They are the data-science track. They are not required to finish this API track.
+NumPy, Pandas, and the machine-learning chapters stay in **Python Complete Guide** under the Python course. They are the data-science track. They are not required to finish this API track.
 
 ```flow
 venv and pip | The app's own packages

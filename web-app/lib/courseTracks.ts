@@ -27,7 +27,7 @@ export const COURSE_TRACKS: CourseTrack[] = [
   {
     id: 'programming',
     title: 'Python & Programming',
-    blurb: 'Python zero to hero, JavaScript, and TypeScript.',
+    blurb: 'Python, JavaScript, and TypeScript.',
     sectionIds: ['python', 'programming'],
     accent: '#4cb782',
   },

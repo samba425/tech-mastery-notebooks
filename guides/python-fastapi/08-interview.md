@@ -22,6 +22,22 @@ A function FastAPI runs before the route. Kitab uses it twice: `get_session` han
 **Why two Pydantic classes for one table?**
 `BookCreate` is input. `BookRead` is output. `Book` is the row. One class for all three lets a client set the id.
 
+## Walk one app without the file open
+
+Pick one. Say the files, then one success, then one failure.
+
+**Chai menu.** `data.py` holds nine dicts. `GET /menu` returns all of them inside `MenuResponse`, which fills `status` with `"success"`. `GET /menu?category=chai` filters. `GET /menu/1` scans for that id. `GET /menu/abc` is 422 because `item_id` is `int`. `GET /menu/99` is 404 from `HTTPException`. `?category=snack` is also 404, because the data says `snacks`, and the description string is not a check.
+
+**Pincode.** Six-digit check for one code is a hand-written exception. For a bulk body it is a `field_validator`, so a bad list is 422. A missing code inside an otherwise valid bulk list is not an error. It lands in `missing` and the status stays 200. `GET /pincode/12` is supposed to be 400 and is actually 404, because `InvalidPinCodeError` is registered with the not-found handler.
+
+**Rangmanch.** Three models: table, create, read. `POST /review/` copies `ReviewCreate` into a `Review`, commits, refreshes, and returns the new id. PATCH dumps with `exclude_unset=True` so a body that only has `rating` does not wipe `comment`. The average is `func.avg` in SQL. Startup creates tables in `lifespan`. `get_session` yields a session inside `with`, so it closes after the route.
+
+**Dabbawala.** New orders start as `preparing` because the client cannot send a status. `?status=shipped` and `?limit=500` are both 422. `GET /health` is 404 because the decorator is missing its `@`. Filtering by `created_date` can 500, because that parameter is a `str` and `datetime.combine` needs a `date`. `/stats/daily` types it as `date` and works.
+
+**Kitab.** No header on a write is 422. A wrong `x-api-key` is 401 and `create_book` does not run. `GET /books/` is public and hides sold rows in SQL. A repeated email is 400. The key in `auth.py` is the thing you would reject in review. `BookCreate` has no `is_sold`, so the client cannot set it on create.
+
+**Yatra.** Backwards dates are 400. An unparseable date is 422. `asyncio.gather` overlaps weather, places, and currency. `POST /stream/plan` awaits them in order and yields an SSE event after each. The welcome JSON lists paths that are not registered. Weather and currency consult an in-memory cache with a one-hour TTL. That cache is not Redis and it is not shared across workers.
+
 ## The bugs in this repo
 
 **Pincode lookup returns 404 for a code that is not six digits. Why?**
