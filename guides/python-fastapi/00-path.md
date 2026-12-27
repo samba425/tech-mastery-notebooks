@@ -276,6 +276,6 @@ The lessons after the Python pages take this picture apart using the apps in the
 | Test and run | `TestClient`, uvicorn, environment variables |
 | Interview | Say one app from memory |
 
-The Python lessons before those are the language this page assumes: types, dicts, functions, classes, decorators, and `async`.
+The Python lessons before those are the language this page assumes: types, collections, functions, slicing and JSON, classes, tracebacks, generators, decorators, and async.
 
 You know this page when you can draw the seven layers at the top, write the first app without looking, and say why `/menu/abc` never enters the function.
