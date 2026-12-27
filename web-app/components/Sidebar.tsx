@@ -1,14 +1,16 @@
 'use client'
 
-import { ChevronRight, ChevronDown, X, Lightbulb } from 'lucide-react'
+import { ChevronRight, ChevronDown, X } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import type { ContentItem } from '@/lib/contentLoader'
-import { stripEmojis, NavIconBox } from '@/lib/navIcons'
+import { stripEmojis } from '@/lib/navIcons'
 
 interface SidebarProps {
   contentStructure: ContentItem[]
   selectedContent: ContentItem | null
   onSelectContent: (content: ContentItem) => void
+  onHome?: () => void
+  deskActive?: boolean
   searchQuery: string
   isOpen: boolean
   isCollapsed?: boolean
@@ -48,6 +50,8 @@ export default function Sidebar({
   contentStructure,
   selectedContent,
   onSelectContent,
+  onHome,
+  deskActive = false,
   searchQuery,
   isOpen,
   isCollapsed = false,
@@ -93,7 +97,7 @@ export default function Sidebar({
       const isExpanded = expandedFolders.has(item.id)
       const isSelected = selectedContent?.id === item.id
       const hasChildren = Boolean(item.children?.length)
-      const isLeaf = Boolean(item.path)
+      const isLeaf = Boolean(item.path || item.pdfUrl)
       const label = stripEmojis(item.title)
 
       return (
@@ -102,13 +106,9 @@ export default function Sidebar({
             type="button"
             onClick={() => {
               if (hasChildren) toggleFolder(item.id)
-              if (item.path) onSelectContent(item)
+              if (item.path || item.pdfUrl) onSelectContent(item)
             }}
-            className={`group w-full flex items-center gap-2.5 py-2 pr-2 text-left rounded-lg transition-all duration-150 ${
-              isSelected && isLeaf
-                ? 'bg-slate-200/70 text-slate-900 ring-1 ring-primary-500/35 dark:bg-slate-800 dark:text-slate-100 dark:ring-primary-400/40'
-                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
-            }`}
+            className={`side-link${isSelected && isLeaf ? ' current' : ''}`}
             style={{ paddingLeft: `${level * 12 + 8}px` }}
           >
             {hasChildren ? (
@@ -123,15 +123,7 @@ export default function Sidebar({
               <span className="w-4 flex-shrink-0" aria-hidden />
             )}
 
-            <NavIconBox
-              id={item.id}
-              category={item.category}
-              hasChildren={hasChildren && !isLeaf}
-              fileType={item.fileType}
-              selected={Boolean(isSelected && isLeaf)}
-            />
-
-            <span className="flex-1 text-[13px] leading-snug font-medium line-clamp-2 min-w-0">
+            <span className="flex-1 text-[13.5px] leading-snug line-clamp-2 min-w-0">
               {label}
             </span>
 
@@ -167,23 +159,20 @@ export default function Sidebar({
       <aside
         className={`
           flex flex-col z-50 h-full
-          bg-white dark:bg-slate-900
-          border-r border-slate-200/90 dark:border-slate-800
+          bg-[var(--surface)] border-r border-[var(--line)]
           shadow-xl lg:shadow-none
           transition-[width,transform,opacity] duration-300 ease-out
           fixed lg:relative inset-y-0 left-0
           ${isOpen ? 'translate-x-0 opacity-100' : '-translate-x-full opacity-0 lg:opacity-100'}
-          ${isCollapsed ? 'lg:w-0 lg:overflow-hidden lg:border-r-0' : 'w-[min(100vw,20rem)] lg:w-72'}
+          ${isCollapsed ? 'lg:w-0 lg:overflow-hidden lg:border-r-0' : 'w-[min(100vw,18rem)] lg:w-64'}
         `}
         aria-hidden={isCollapsed && !isOpen}
       >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex-shrink-0">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-400 dark:text-slate-500">
-              Learning guides
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Enterprise curriculum</p>
-          </div>
+        <div className="desk-side-head">
+          <button type="button" className="desk-brand" onClick={onHome}>
+            {deskActive ? 'Courses' : 'All lessons'}
+            <small>Tech Mastery</small>
+          </button>
           <button
             type="button"
             onClick={onClose}
@@ -194,21 +183,10 @@ export default function Sidebar({
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3 scrollbar-thin">
+        <p className="nav-label">Library</p>
+        <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2 pb-4">
           {renderItems(contentStructure)}
         </nav>
-
-        <div className="flex-shrink-0 p-3 border-t border-slate-100 dark:border-slate-800">
-          <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 p-3">
-            <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1 flex items-center gap-1.5">
-              <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-              Focus mode
-            </p>
-            <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
-              Hide the panel for full-width reading. Theme and width controls stay in the toolbar.
-            </p>
-          </div>
-        </div>
       </aside>
     </>
   )

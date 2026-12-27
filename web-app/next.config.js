@@ -1,4 +1,6 @@
 /** @type {import('next').NextConfig} */
+const isDev = process.env.NODE_ENV !== 'production'
+
 const nextConfig = {
   reactStrictMode: true,
   // Enable static export for GitLab Pages deployment
@@ -7,8 +9,8 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // Set base path for GitHub Pages deployment
-  basePath: '/tech-mastery-notebooks',
+  // GitHub Pages serves the site from the repo name. Local `next dev` stays at /.
+  ...(isDev ? {} : { basePath: '/tech-mastery-notebooks' }),
   webpack: (config) => {
     config.resolve.fallback = { fs: false, path: false };
     return config;

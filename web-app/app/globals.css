@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --foreground: 15 23 42;
-  --background: 241 245 249;
+  --foreground: 24 24 27;
+  --background: 250 250 249;
 }
 
 html.dark {
-  --foreground: 248 250 252;
-  --background: 2 6 23;
+  --foreground: 244 244 245;
+  --background: 24 24 27;
 }
 
 body {
@@ -17,6 +17,39 @@ body {
   background: rgb(var(--background));
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.study-app {
+  background: rgb(var(--background));
+}
+
+.read-column {
+  width: min(42rem, 100%);
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.row-link {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  text-align: left;
+  padding: 0.85rem 0;
+  color: rgb(63 63 70);
+}
+
+html.dark .row-link {
+  color: rgb(212 212 216);
+}
+
+.row-link:hover {
+  color: rgb(24 24 27);
+}
+
+html.dark .row-link:hover {
+  color: white;
 }
 
 /* Scrollbars */
@@ -44,31 +77,23 @@ html.dark ::-webkit-scrollbar-thumb {
 
 /* Article reading surface */
 .markdown-content {
-  @apply text-slate-700 dark:text-slate-300;
-  font-family: var(--font-serif), Georgia, 'Times New Roman', serif;
-  font-size: 1.0625rem;
+  color: var(--ink-2);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.05rem;
   line-height: 1.75;
-  letter-spacing: 0.01em;
 }
 
-.markdown-content h1 {
-  @apply text-2xl sm:text-3xl font-bold mb-5 mt-10 text-slate-900 dark:text-white tracking-tight;
-  font-family: var(--font-sans), system-ui, sans-serif;
-}
+.markdown-content h1 { font-size: 1.45rem; font-weight: 650; margin: 1.6rem 0 0.8rem; }
+.markdown-content h2 { font-size: 1.25rem; font-weight: 650; margin: 1.6rem 0 0.7rem; }
+.markdown-content h3 { font-size: 1.08rem; font-weight: 650; margin: 1.3rem 0 0.5rem; }
+.markdown-content h4 { font-size: 1rem; font-weight: 650; margin: 1.1rem 0 0.4rem; }
 
-.markdown-content h2 {
-  @apply text-xl sm:text-2xl font-bold mb-4 mt-10 text-slate-900 dark:text-white tracking-tight pb-2 border-b border-slate-200 dark:border-slate-700;
-  font-family: var(--font-sans), system-ui, sans-serif;
-}
-
-.markdown-content h3 {
-  @apply text-lg font-semibold mb-3 mt-8 text-slate-800 dark:text-slate-100;
-  font-family: var(--font-sans), system-ui, sans-serif;
-}
-
-.markdown-content h4 {
-  @apply text-base font-semibold mb-2 mt-6 text-slate-800 dark:text-slate-100;
-  font-family: var(--font-sans), system-ui, sans-serif;
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content strong {
+  color: var(--ink);
 }
 
 .markdown-content p {
@@ -81,7 +106,7 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 .markdown-content ul li {
-  @apply list-disc marker:text-primary-500;
+  @apply list-disc marker:text-zinc-400;
 }
 
 .markdown-content ol li {
@@ -93,11 +118,11 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 .markdown-content a {
-  @apply text-primary-600 dark:text-primary-400 underline decoration-primary-500/30 underline-offset-2 hover:decoration-primary-500;
+  @apply text-zinc-900 dark:text-zinc-100 underline decoration-zinc-400 underline-offset-2 hover:decoration-zinc-900 dark:hover:decoration-white;
 }
 
 .markdown-content code {
-  @apply bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded text-[0.9em] font-mono text-primary-800 dark:text-primary-200;
+  @apply bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-[0.9em] font-mono text-zinc-800 dark:text-zinc-100;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
 }
 
@@ -111,7 +136,7 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 .markdown-content blockquote {
-  @apply border-l-4 border-primary-500/60 pl-5 my-6 text-slate-600 dark:text-slate-400 italic bg-slate-50 dark:bg-slate-800/40 py-3 pr-4 rounded-r-lg;
+  @apply border-l-2 border-zinc-300 dark:border-zinc-600 pl-4 my-6 text-zinc-600 dark:text-zinc-400;
 }
 
 .markdown-content table {
@@ -137,9 +162,8 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 .markdown-content .section-ref {
-  font-family: Georgia, 'Times New Roman', 'Noto Serif', serif;
   font-weight: 600;
-  @apply text-primary-700 dark:text-primary-300;
+  @apply text-zinc-900 dark:text-zinc-100;
 }
 
 .markdown-content img {
@@ -156,7 +180,8 @@ html.dark ::-webkit-scrollbar-thumb {
 }
 
 .markdown-content strong {
-  @apply font-semibold text-slate-900 dark:text-white;
+  font-weight: 650;
+  color: var(--ink);
 }
 
 .hljs {

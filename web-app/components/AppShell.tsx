@@ -5,7 +5,17 @@ import { PanelLeft } from 'lucide-react'
 import Sidebar from '@/components/Sidebar'
 import Header from '@/components/Header'
 import ContentViewer from '@/components/ContentViewer'
+import LearningDashboard from '@/components/LearningDashboard'
+import CourseHome from '@/components/CourseHome'
 import { getContentStructure, type ContentItem } from '@/lib/contentLoader'
+import { flattenLeaves } from '@/lib/courseTracks'
+import {
+  loadProgress,
+  rememberRecent,
+  toggleBookmark,
+  toggleCompleted,
+  type LearningProgress,
+} from '@/lib/learningProgress'
 import {
   loadSidebarOpen,
   saveSidebarOpen,
@@ -55,11 +65,15 @@ export default function AppShell({ showAllSections = true }: AppShellProps) {
   const [fontScale, setFontScale] = useState(100)
   const [loading, setLoading] = useState(false)
   const [prefsReady, setPrefsReady] = useState(false)
+  const [showDesk, setShowDesk] = useState(true)
+  const [activeTrack, setActiveTrack] = useState<string | null>(null)
+  const [progress, setProgress] = useState<LearningProgress>({ completed: [], bookmarks: [], recent: [] })
 
   useEffect(() => {
     setSidebarOpen(loadSidebarOpen())
     setReadingWidth(loadReadingWidth())
     setFontScale(loadFontScale())
+    setProgress(loadProgress())
     setPrefsReady(true)
   }, [])
 
@@ -102,10 +116,6 @@ export default function AppShell({ showAllSections = true }: AppShellProps) {
         ? structure
         : structure.filter((item) => !HIDDEN_SECTION_IDS.includes(item.id))
       setContentStructure(filtered)
-      const defaultItem =
-        filtered.find((item) => item.id === 'start-here') ||
-        filtered.find((item) => item.id === 'readme')
-      if (defaultItem) loadContent(defaultItem)
     }
     initializeContent()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -114,6 +124,9 @@ export default function AppShell({ showAllSections = true }: AppShellProps) {
   const loadContent = async (item: ContentItem) => {
     if (!item.path) {
       setSelectedContent(item)
+      setShowDesk(false)
+      setProgress(rememberRecent(item.id))
+      setMobileDrawerOpen(false)
       return
     }
     setLoading(true)
@@ -122,6 +135,8 @@ export default function AppShell({ showAllSections = true }: AppShellProps) {
       if (!response.ok) throw new Error(`Failed to load: ${response.status}`)
       const data = await response.json()
       setSelectedContent(data)
+      setShowDesk(false)
+      setProgress(rememberRecent(item.id))
       setMobileDrawerOpen(false)
       setTimeout(() => {
         document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' })
@@ -174,14 +189,28 @@ export default function AppShell({ showAllSections = true }: AppShellProps) {
     }
   })()
 
+  const goHome = () => {
+    setShowDesk(true)
+    setActiveTrack(null)
+    setSelectedContent(null)
+    setMobileDrawerOpen(false)
+  }
+
   const sidebarVisible = sidebarOpen || mobileDrawerOpen
+  const lessons = flattenLeaves(contentStructure)
+  const doneCount = progress.completed.filter((id) => lessons.some((item) => item.id === id)).length
+  const progressPct = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0
 
   return (
-    <div className="flex flex-col h-screen bg-slate-100/80 dark:bg-slate-950">
+    <div className="study-app flex flex-col h-screen">
       <Header
         onSearch={setSearchQuery}
         onMenuToggle={handleMenuToggle}
         sidebarOpen={sidebarOpen}
+        progressPct={progressPct}
+        done={doneCount}
+        total={lessons.length}
+        onHome={goHome}
       />
 
       <div className="flex flex-1 min-h-0 relative">
@@ -189,6 +218,8 @@ export default function AppShell({ showAllSections = true }: AppShellProps) {
           contentStructure={contentStructure}
           selectedContent={selectedContent}
           onSelectContent={loadContent}
+          onHome={goHome}
+          deskActive={showDesk}
           searchQuery={searchQuery}
           isOpen={sidebarVisible}
           isCollapsed={!sidebarOpen && !mobileDrawerOpen}
@@ -207,10 +238,40 @@ export default function AppShell({ showAllSections = true }: AppShellProps) {
           </button>
         )}
 
-        <main className="flex-1 min-w-0 overflow-auto scroll-smooth bg-slate-50 dark:bg-slate-900/50">
+        <main className="flex-1 min-w-0 overflow-auto scroll-smooth">
+          {showDesk && activeTrack ? (
+            <CourseHome
+              trackId={activeTrack}
+              structure={contentStructure}
+              completed={progress.completed}
+              onOpen={loadContent}
+              onBack={goHome}
+            />
+          ) : showDesk ? (
+            <LearningDashboard
+              structure={contentStructure}
+              progress={progress}
+              searchQuery={searchQuery}
+              onOpen={loadContent}
+              onOpenTrack={(id) => {
+                setActiveTrack(id)
+                setShowDesk(true)
+              }}
+            />
+          ) : (
           <ContentViewer
             content={selectedContent}
             loading={loading || !prefsReady}
+            bookmarked={selectedContent ? progress.bookmarks.includes(selectedContent.id) : false}
+            completed={selectedContent ? progress.completed.includes(selectedContent.id) : false}
+            onBack={activeTrack ? () => setShowDesk(true) : goHome}
+            backLabel={activeTrack ? 'Course' : 'Courses'}
+            onToggleBookmark={() => {
+              if (selectedContent) setProgress(toggleBookmark(selectedContent.id))
+            }}
+            onToggleCompleted={() => {
+              if (selectedContent) setProgress(toggleCompleted(selectedContent.id))
+            }}
             onNavigate={loadContent}
             prevContent={navigation.prev}
             nextContent={navigation.next}
@@ -227,6 +288,7 @@ export default function AppShell({ showAllSections = true }: AppShellProps) {
               saveFontScale(s)
             }}
           />
+          )}
         </main>
       </div>
     </div>

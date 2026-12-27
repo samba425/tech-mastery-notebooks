@@ -8,9 +8,7 @@ import remarkCustomHeadingId from '@/lib/remark-custom-heading-id'
 import { enrichChildren, prepareMarkdownForDisplay } from '@/lib/sectionRefs'
 import type { ContentItem } from '@/lib/contentLoader'
 import type { ReadingWidth } from '@/lib/uiPreferences'
-import ReadingToolbar from '@/components/ReadingToolbar'
-import { Book, Clock, Tag, ChevronLeft, ChevronRight } from 'lucide-react'
-import { stripEmojis, NavIconBox } from '@/lib/navIcons'
+import { stripEmojis } from '@/lib/navIcons'
 import 'highlight.js/styles/github-dark.css'
 
 interface ContentViewerProps {
@@ -25,6 +23,12 @@ interface ContentViewerProps {
   onReadingWidthChange?: (w: ReadingWidth) => void
   fontScale?: number
   onFontScaleChange?: (scale: number) => void
+  bookmarked?: boolean
+  completed?: boolean
+  onToggleBookmark?: () => void
+  onToggleCompleted?: () => void
+  onBack?: () => void
+  backLabel?: string
 }
 
 export default function ContentViewer({
@@ -39,6 +43,12 @@ export default function ContentViewer({
   onReadingWidthChange,
   fontScale = 100,
   onFontScaleChange,
+  bookmarked = false,
+  completed = false,
+  onToggleBookmark,
+  onToggleCompleted,
+  onBack,
+  backLabel = 'Courses',
 }: ContentViewerProps) {
   if (loading) {
     return (
@@ -55,14 +65,7 @@ export default function ContentViewer({
     return (
       <div className="flex items-center justify-center min-h-[60vh] px-6">
         <div className="text-center max-w-md">
-          <Book className="w-14 h-14 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
-          <h2 className="text-xl font-semibold text-slate-800 dark:text-slate-100 mb-2">
-            Welcome to Tech Mastery
-          </h2>
-          <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
-            Open <strong>Start Here</strong> in the navigation panel, or use <strong>All guides</strong> in the
-            header.
-          </p>
+          <p className="text-zinc-600 dark:text-zinc-400">Choose a course from the list.</p>
         </div>
       </div>
     )
@@ -78,10 +81,7 @@ export default function ContentViewer({
     : null
 
   const markdownBody = prepareMarkdownForDisplay(content.content || '')
-  const containerClass =
-    readingWidth === 'narrow'
-      ? 'max-w-3xl mx-auto px-4 sm:px-6 lg:px-8'
-      : 'w-full max-w-none px-4 sm:px-6 lg:px-10 xl:px-14 2xl:px-16'
+  const containerClass = 'desk-view'
 
   const withSectionRefs = (Tag: keyof JSX.IntrinsicElements) => {
     return ({ children, ...props }: React.HTMLAttributes<HTMLElement>) => {
@@ -91,64 +91,44 @@ export default function ContentViewer({
   }
 
   return (
-    <div className={`py-5 lg:py-7 ${containerClass}`}>
-      {onToggleSidebar && onReadingWidthChange && onFontScaleChange && (
-        <ReadingToolbar
-          sidebarOpen={sidebarOpen}
-          onToggleSidebar={onToggleSidebar}
-          readingWidth={readingWidth}
-          onReadingWidthChange={onReadingWidthChange}
-          fontScale={fontScale}
-          onFontScaleChange={onFontScaleChange}
-          title={stripEmojis(content.title)}
-        />
-      )}
-
-      <article className="article-card rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm shadow-slate-200/40 dark:shadow-none overflow-hidden">
-        <header className="px-6 sm:px-8 pt-8 pb-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/80">
-          <div className="flex items-start gap-4">
-            <NavIconBox
-              id={content.id}
-              category={content.category}
-              fileType={content.fileType}
-              selected
-            />
-            <div className="min-w-0 flex-1">
-          <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight">
+    <div className={containerClass}>
+      <article className="lesson-panel">
+        <header>
+          {onBack && (
+            <div className="crumb">
+              <button type="button" onClick={onBack}>{backLabel}</button>
+              <span>/</span>
+              <span>{stripEmojis(content.title)}</span>
+            </div>
+          )}
+          <h1 style={{ fontSize: '1.7rem', letterSpacing: '-0.02em', margin: 0 }}>
             {stripEmojis(content.title)}
           </h1>
-          {content.description && (
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              {content.description}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-3 mt-4 text-xs text-slate-500 dark:text-slate-400">
-            {content.category && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800 capitalize">
-                <Tag className="w-3.5 h-3.5" />
-                {content.category}
-              </span>
+          {content.description && <p className="lede" style={{ marginTop: 10 }}>{content.description}</p>}
+          <div className="lesson-actions">
+            {onFontScaleChange && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => onFontScaleChange(fontScale === 100 ? 110 : fontScale === 110 ? 125 : 100)}
+              >
+                Text {fontScale}%
+              </button>
             )}
-            {content.readTime && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800">
-                <Clock className="w-3.5 h-3.5" />
-                {content.readTime} min read
-              </span>
+            {onToggleCompleted && (
+              <button type="button" className={`btn${completed ? ' ok' : ''}`} onClick={onToggleCompleted}>
+                {completed ? 'Done' : 'Mark done'}
+              </button>
             )}
-            {content.badge && (
-              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-primary-300 font-medium">
-                {content.badge}
-              </span>
+            {onToggleBookmark && (
+              <button type="button" className={`btn${bookmarked ? ' on' : ''}`} onClick={onToggleBookmark}>
+                {bookmarked ? 'Bookmarked' : 'Bookmark'}
+              </button>
             )}
-          </div>
-            </div>
           </div>
         </header>
 
-        <div
-          className="markdown-content px-6 sm:px-8 py-8"
-          style={{ fontSize: `${fontScale}%` }}
-        >
+        <div className="markdown-content" style={{ fontSize: `${fontScale}%` }}>
           {resolvedPdfUrl ? (
             <div className="space-y-4">
               <div className="flex flex-wrap gap-3">
@@ -168,7 +148,7 @@ export default function ContentViewer({
                   Download PDF
                 </a>
               </div>
-              <div className="w-full h-[75vh] border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
+              <div className="w-full h-[85vh] border border-[var(--line)] rounded-xl overflow-hidden">
                 <iframe
                   src={`${resolvedPdfUrl}#toolbar=1&navpanes=1&scrollbar=1`}
                   title={content.title}
@@ -232,45 +212,19 @@ export default function ContentViewer({
         </div>
 
         {(prevContent || nextContent) && (
-          <footer className="px-6 sm:px-8 py-6 border-t border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/50">
-            <div className="grid sm:grid-cols-2 gap-3">
-              {prevContent ? (
-                <button
-                  type="button"
-                  onClick={() => onNavigate?.(prevContent)}
-                  className="group flex items-center gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 hover:border-primary-400 dark:hover:border-primary-600 hover:shadow-sm text-left transition-all"
-                >
-                  <ChevronLeft className="w-5 h-5 text-slate-400 group-hover:text-primary-500 flex-shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                      Previous
-                    </div>
-                    <div className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
-                      {stripEmojis(prevContent.title)}
-                    </div>
-                  </div>
-                </button>
-              ) : (
-                <div />
-              )}
-              {nextContent ? (
-                <button
-                  type="button"
-                  onClick={() => onNavigate?.(nextContent)}
-                  className="group flex items-center justify-end gap-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-primary-300 dark:hover:border-primary-700 hover:shadow-sm text-right transition-all sm:col-start-2"
-                >
-                  <div className="min-w-0">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                      Next
-                    </div>
-                    <div className="text-sm font-medium text-slate-800 dark:text-slate-100 truncate">
-                      {stripEmojis(nextContent.title)}
-                    </div>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-primary-500 flex-shrink-0" />
-                </button>
-              ) : null}
-            </div>
+          <footer className="pager">
+            {prevContent ? (
+              <button type="button" onClick={() => onNavigate?.(prevContent)}>
+                <span className="muted">Previous</span>
+                {stripEmojis(prevContent.title)}
+              </button>
+            ) : <span />}
+            {nextContent ? (
+              <button type="button" onClick={() => onNavigate?.(nextContent)} style={{ textAlign: 'right', marginLeft: 'auto' }}>
+                <span className="muted">Next</span>
+                {stripEmojis(nextContent.title)}
+              </button>
+            ) : null}
           </footer>
         )}
       </article>
