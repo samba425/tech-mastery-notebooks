@@ -1,6 +1,9 @@
 'use client'
 
+import { isValidElement, type ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
+import FlowDiagram from '@/components/FlowDiagram'
+import LayerScene from '@/components/LayerScene'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeSlug from 'rehype-slug'
@@ -10,6 +13,14 @@ import type { ContentItem } from '@/lib/contentLoader'
 import type { ReadingWidth } from '@/lib/uiPreferences'
 import { stripEmojis } from '@/lib/navIcons'
 import 'highlight.js/styles/github-dark.css'
+
+function textOf(node: ReactNode): string {
+  if (node == null || typeof node === 'boolean') return ''
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join('')
+  if (isValidElement(node)) return textOf((node.props as { children?: ReactNode }).children)
+  return ''
+}
 
 interface ContentViewerProps {
   content: ContentItem | null
@@ -161,6 +172,17 @@ export default function ContentViewer({
               remarkPlugins={[remarkGfm, remarkCustomHeadingId]}
               rehypePlugins={[rehypeSlug, rehypeHighlight]}
               components={{
+                pre: ({ children }) => {
+                  const child = Array.isArray(children) ? children[0] : children
+                  if (isValidElement(child)) {
+                    const props = child.props as { className?: string; children?: ReactNode }
+                    const language = String(props.className || '')
+                    const source = textOf(props.children).replace(/\n$/, '')
+                    if (language.includes('language-flow')) return <FlowDiagram source={source} />
+                    if (language.includes('language-layers')) return <LayerScene source={source} />
+                  }
+                  return <pre>{children}</pre>
+                },
                 p: withSectionRefs('p'),
                 li: withSectionRefs('li'),
                 td: withSectionRefs('td'),

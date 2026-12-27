@@ -11,6 +11,13 @@ export interface CourseTrack {
 /** Maps existing sidebar sections. Files stay in their current folders. */
 export const COURSE_TRACKS: CourseTrack[] = [
   {
+    id: 'fastapi',
+    title: 'Python & FastAPI',
+    blurb: 'Python from values to tests, then every app in the fastapi folder, with a 3D request stack and flows.',
+    sectionIds: ['fastapi'],
+    accent: '#4cb782',
+  },
+  {
     id: 'ai',
     title: 'AI & Agentic AI',
     blurb: 'ML foundations, RAG, prompts, and production MLOps.',
