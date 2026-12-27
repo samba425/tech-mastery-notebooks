@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 interface Layer {
   label: string
@@ -24,68 +24,72 @@ function parseLayers(source: string): Layer[] {
 export default function LayerScene({ source }: { source: string }) {
   const layers = useMemo(() => parseLayers(source), [source])
   const [active, setActive] = useState(0)
-  const [spin, setSpin] = useState(true)
-  const drag = useRef<{ x: number; y: number; rx: number; ry: number } | null>(null)
-  const [rotation, setRotation] = useState({ x: -18, y: -28 })
+  const [playing, setPlaying] = useState(true)
+  const stops = useRef<Array<HTMLButtonElement | null>>([])
 
   useEffect(() => {
-    if (!spin || layers.length < 2) return
+    if (!playing || layers.length < 2) return
     const timer = window.setInterval(() => {
       setActive((current) => (current + 1) % layers.length)
-    }, 1800)
+    }, 2200)
     return () => window.clearInterval(timer)
-  }, [spin, layers.length])
+  }, [playing, layers.length])
+
+  useEffect(() => {
+    const node = stops.current[active]
+    const scroller = node?.closest('.learn-scroll') as HTMLElement | null
+    if (!node || !scroller) return
+    scroller.scrollTo({
+      left: node.offsetLeft - scroller.clientWidth / 2 + node.clientWidth / 2,
+      behavior: 'smooth',
+    })
+  }, [active])
 
   if (!layers.length) return null
 
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.setPointerCapture(event.pointerId)
-    drag.current = { x: event.clientX, y: event.clientY, rx: rotation.x, ry: rotation.y }
-    setSpin(false)
-  }
-
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return
-    setRotation({
-      x: drag.current.rx + (event.clientY - drag.current.y) * 0.35,
-      y: drag.current.ry + (event.clientX - drag.current.x) * 0.45,
-    })
-  }
+  const progress = layers.length === 1 ? 0 : (active / (layers.length - 1)) * 100
 
   return (
-    <div className="scene">
+    <div className="learn">
       <div className="flow-bar">
-        <span>3D stack — drag to turn it</span>
-        <button type="button" className="btn" onClick={() => setSpin((value) => !value)}>
-          {spin ? 'Pause' : 'Play'}
+        <span>Follow the request</span>
+        <button type="button" className="btn" onClick={() => setPlaying((value) => !value)}>
+          {playing ? 'Pause' : 'Play'}
         </button>
       </div>
-      <div
-        className="scene-stage"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={() => { drag.current = null }}
-      >
-        <div
-          className="scene-rig"
-          style={{ transform: `rotateX(${rotation.x}deg) rotateY(${rotation.y}deg)` }}
-        >
-          {layers.map((layer, index) => (
-            <button
-              key={`${layer.label}-${index}`}
-              type="button"
-              className={`scene-layer${index === active ? ' on' : ''}`}
-              style={{ transform: `translateZ(${index * 28 - ((layers.length - 1) * 14)}px)` }}
-              onClick={() => { setSpin(false); setActive(index) }}
-            >
-              <b>{index + 1}. {layer.label}</b>
-            </button>
-          ))}
+
+      <div className="learn-scroll">
+        <div className="learn-rail" style={{ width: `max(100%, ${layers.length * 148}px)` }}>
+          <div className="learn-line">
+            <div className="learn-line-fill" style={{ width: `${progress}%` }} />
+            <span className="learn-packet" style={{ left: `${progress}%` }} />
+          </div>
+          <div className="learn-stops">
+            {layers.map((layer, index) => {
+              const state = index === active ? ' on' : index < active ? ' done' : ''
+              return (
+                <button
+                  key={`${layer.label}-${index}`}
+                  type="button"
+                  ref={(node) => { stops.current[index] = node }}
+                  className={`learn-stop${state}`}
+                  onClick={() => { setPlaying(false); setActive(index) }}
+                >
+                  <span className="learn-orb">{index + 1}</span>
+                  <b>{layer.label}</b>
+                </button>
+              )
+            })}
+          </div>
         </div>
       </div>
-      <p className="scene-caption">
-        <b>{layers[active].label}.</b> {layers[active].detail}
-      </p>
+
+      <div className="learn-now">
+        <span>Step {active + 1} of {layers.length}</span>
+        <p>
+          <b>{layers[active].label}.</b> {layers[active].detail}
+        </p>
+      </div>
     </div>
   )
 }

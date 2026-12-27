@@ -28,7 +28,7 @@ uvicorn main:app --reload --port 8000
 
 Open `http://127.0.0.1:8000/docs`. That page is generated from the decorators and the type hints. You did not write HTML for it.
 
-Drag the stack. Each plate is one step of `GET /`. The highlighted plate is the step in the caption.
+Press Play. The dot walks the request. The sentence under the path is what that step does.
 
 ```layers
 Browser | Sends GET / to 127.0.0.1:8000

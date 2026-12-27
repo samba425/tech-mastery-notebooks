@@ -304,42 +304,103 @@ html.dark {
 .flow li.on .flow-n { background: var(--blue); color: white; }
 .flow li.done .flow-n { background: var(--green-soft); color: var(--green); }
 
-.scene {
+.learn {
   margin: 18px 0 22px;
   border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--blue) 16%, var(--surface)), var(--surface));
-  padding: 14px;
+  border-radius: 16px;
+  background:
+    radial-gradient(80% 60% at 10% 0%, color-mix(in srgb, var(--blue) 18%, transparent), transparent 60%),
+    var(--surface);
+  padding: 14px 14px 16px;
 }
-.scene-stage {
-  height: 280px;
-  perspective: 900px;
+.learn-scroll { overflow-x: auto; padding: 8px 4px 4px; }
+.learn-rail { position: relative; min-height: 132px; }
+.learn-line {
+  position: absolute;
+  left: 58px;
+  right: 58px;
+  top: 22px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--line-strong);
+}
+.learn-line-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  transition: width 0.55s ease;
+}
+.learn-packet {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--blue) 35%, transparent), 0 0 18px var(--blue);
+  transition: left 0.55s ease;
+}
+.learn-stops {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.learn-stop {
+  width: 116px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.learn-orb {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  cursor: grab;
-  touch-action: none;
+  background: var(--surface-solid);
+  border: 2px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: transform 0.35s ease, background 0.35s ease, border-color 0.35s ease, color 0.35s ease;
 }
-.scene-rig { position: relative; width: min(420px, 86%); height: 46px; transform-style: preserve-3d; }
-.scene-layer {
-  position: absolute;
-  inset: 0;
-  border: 1px solid color-mix(in srgb, var(--blue) 45%, var(--line-strong));
-  background: color-mix(in srgb, var(--surface) 78%, transparent);
-  color: var(--ink);
-  border-radius: 10px;
-  font: inherit;
-  text-align: left;
-  padding: 0 14px;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
+.learn-stop b {
+  display: block;
+  max-width: 110px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.25;
+  color: var(--muted);
 }
-.scene-layer.on {
+.learn-stop.done .learn-orb { border-color: var(--green); color: var(--green); }
+.learn-stop.done b { color: var(--ink-2); }
+.learn-stop.on .learn-orb {
   background: var(--blue);
-  color: white;
   border-color: var(--blue);
+  color: white;
+  transform: translateY(-4px) scale(1.08);
 }
-.scene-caption { margin: 8px 0 0; color: var(--muted); }
-.scene-caption b { color: var(--ink); }
+.learn-stop.on b { color: var(--ink); }
+.learn-now {
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.learn-now span { color: var(--muted); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.learn-now p { margin: 4px 0 0; }
+.learn-now b { color: var(--ink); }
 
 .pager {
   display: flex;

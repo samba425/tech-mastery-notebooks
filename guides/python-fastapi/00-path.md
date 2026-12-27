@@ -265,7 +265,7 @@ The lessons after the Python pages take this picture apart using the apps in the
 
 | Lesson | The new box |
 | --- | --- |
-| One request | The foundation app, line by line, with the 3D stack |
+| One request | The foundation app, line by line, with the request moving through each step |
 | Chai menu and pincode | Path, query, body, 404, and a handler registered on the wrong error |
 | Rangmanch and Dabbawala | Startup, SQLModel, routers, paging, patch |
 | Kitab | Which routes are public, and an API key dependency |
