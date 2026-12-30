@@ -56,6 +56,5 @@ export function enrichChildren(children: React.ReactNode): React.ReactNode {
 export function prepareMarkdownForDisplay(markdown: string): string {
   return markdown
     .replace(/\| §(\d+(?:\.\d+)?)/g, '| Sec. $1')
-    .replace(/(\s*[:\-—|]\s*)?(from\s+)?zero\s+to\s+hero(\s+guide)?(\s*[:\-—|]\s*)?/gi, ' ')
-    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/([ \t]*[:\-—|][ \t]*)?(from[ \t]+)?zero[ \t]+to[ \t]+hero([ \t]+guide)?([ \t]*[:\-—|][ \t]*)?/gi, ' ')
 }

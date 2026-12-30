@@ -4,6 +4,7 @@ import { isValidElement, type ReactNode } from 'react'
 import ReactMarkdown from 'react-markdown'
 import FlowDiagram from '@/components/FlowDiagram'
 import LayerScene from '@/components/LayerScene'
+import CodeTrace from '@/components/CodeTrace'
 import remarkGfm from 'remark-gfm'
 import rehypeHighlight from 'rehype-highlight'
 import rehypeSlug from 'rehype-slug'
@@ -180,6 +181,7 @@ export default function ContentViewer({
                     const source = textOf(props.children).replace(/\n$/, '')
                     if (language.includes('language-flow')) return <FlowDiagram source={source} />
                     if (language.includes('language-layers')) return <LayerScene source={source} />
+                    if (language.includes('language-trace')) return <CodeTrace source={source} />
                   }
                   return <pre>{children}</pre>
                 },
