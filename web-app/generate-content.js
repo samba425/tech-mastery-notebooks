@@ -45,6 +45,7 @@ function getContentStructure() {
     { id: 'fa-more', title: 'FastAPI — CORS, files, settings', path: '../guides/python-fastapi/f10-more.md' },
     { id: 'fa-test', title: 'FastAPI — Tests and running', path: '../guides/python-fastapi/f11-test.md' },
     { id: 'fa-interview', title: 'FastAPI — Interview questions', path: '../guides/python-fastapi/f12-interview.md' },
+    { id: 'python-course', title: 'Python', path: '../guides/python-fastapi/python-course.md' },
     { id: 'fastapi-values', title: 'Python — values', path: '../guides/python-fastapi/01a-values.md' },
     { id: 'fastapi-collections', title: 'FastAPI — Python collections', path: '../guides/python-fastapi/01b-collections.md' },
     { id: 'fastapi-structure', title: 'FastAPI — Python structure', path: '../guides/python-fastapi/01c-structure.md' },
