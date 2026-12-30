@@ -55,6 +55,7 @@ function getContentStructure() {
     { id: 'fastapi-decorators', title: 'FastAPI — Decorators', path: '../guides/python-fastapi/01e-decorators.md' },
     { id: 'fastapi-async-python', title: 'FastAPI — Async Python', path: '../guides/python-fastapi/01f-async.md' },
     { id: 'fastapi-patterns', title: 'FastAPI — Python interview patterns', path: '../guides/python-fastapi/01j-patterns.md' },
+    { id: 'python-interview', title: 'Python interview questions', path: '../guides/python-fastapi/01k-python-interview.md' },
     { id: 'fastapi-python', title: 'Python you use in an API', path: '../guides/python-fastapi/01-python.md' },
     { id: 'javascript-code', title: '⚡ JavaScript Code Examples', path: '../code-examples/javascript-mastery-guide.js' },
     { id: 'typescript-code', title: '📘 TypeScript Code Examples', path: '../code-examples/typescript-mastery-guide.ts' },
